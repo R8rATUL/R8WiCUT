@@ -1,0 +1,36 @@
+name: Build ESP Firmware
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio
+
+      - name: Build ESP8266 & ESP32 Firmware
+        run: pio run
+
+      - name: Upload ESP8266 .bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp8266-firmware
+          path: .pio/build/esp8266/firmware.bin
+
+      - name: Upload ESP32 .bin
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: .pio/build/esp32/firmware.bin
